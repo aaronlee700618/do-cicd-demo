@@ -6,7 +6,7 @@ VERSION = os.environ.get("APP_VERSION", "v1")
 
 
 def message(version: str = VERSION) -> str:
-    return f"Hello from do-cicd-demo ({version})"
+    return f"Hello from do-cicd-demo ({version}), built by Cloud Build"
 
 
 class Handler(BaseHTTPRequestHandler):
