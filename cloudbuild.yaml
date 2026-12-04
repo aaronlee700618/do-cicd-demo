@@ -1,0 +1,24 @@
+# push 到 main 就跑：測試 → 建映像檔 → 推送 → 部署到 Cloud Run
+steps:
+- id: test
+  name: python:3.12-slim
+  entrypoint: python
+  args: ['-m', 'unittest', '-v']
+- id: build
+  name: gcr.io/cloud-builders/docker
+  args: ['build', '-t', 'asia-east1-docker.pkg.dev/$PROJECT_ID/do-13-repo/${_SERVICE}:$SHORT_SHA', '.']
+- id: push
+  name: gcr.io/cloud-builders/docker
+  args: ['push', 'asia-east1-docker.pkg.dev/$PROJECT_ID/do-13-repo/${_SERVICE}:$SHORT_SHA']
+- id: deploy
+  name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+  entrypoint: gcloud
+  args: ['run', 'deploy', '${_SERVICE}', '--region=asia-east1',
+         '--image=asia-east1-docker.pkg.dev/$PROJECT_ID/do-13-repo/${_SERVICE}:$SHORT_SHA',
+         '--service-account=do-13-run@$PROJECT_ID.iam.gserviceaccount.com',
+         '--set-env-vars=APP_VERSION=$SHORT_SHA']
+substitutions:
+  _SERVICE: do-13-app
+images: ['asia-east1-docker.pkg.dev/$PROJECT_ID/do-13-repo/${_SERVICE}:$SHORT_SHA']
+options:
+  logging: CLOUD_LOGGING_ONLY
